@@ -68,6 +68,17 @@ fungsi web_cors(origin: teks): kosong {
     web_cors_origin = origin;
 }
 
+// Accessor konteks request.
+fungsi web_metode_kini(): teks {
+    kembali web_metode;
+}
+fungsi web_jalur_kini(): teks {
+    kembali web_jalur;
+}
+fungsi web_badan_kini(): teks {
+    kembali web_badan;
+}
+
 // Mulai konteks request.
 fungsi web_mulai(metode: teks, jalur: teks, badan: teks): kosong {
     web_metode = metode;

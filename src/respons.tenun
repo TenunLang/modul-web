@@ -22,7 +22,8 @@ fungsi web_status(kode: bulat): kosong {
 fungsi web_redirect(url: teks): teks {
     statusKan(302);
     headerKan("Location", url);
-    kembali "";
+    // Body tak kosong agar bisa men-short-circuit rantai middleware (browser tetap ikut Location).
+    kembali "<a href=\"" + url + "\">" + url + "</a>";
 }
 
 fungsi web_404(): teks {

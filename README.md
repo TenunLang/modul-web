@@ -50,7 +50,11 @@ Handler adalah `fungsi(): teks` — kembalikan badan respons; akses request lewa
 
 - `web_teks(s)` / `web_html(s)` / `web_json(s)` — set Content-Type + badan.
 - `web_status(kode)`, `web_redirect(url)`, `web_404()`.
-- `web_berkas(path)` — sajikan file statis (Content-Type dari ekstensi).
+- `web_berkas(path)` — sajikan satu file (Content-Type dari ekstensi).
+
+## Berkas statis
+
+- `web_statik(dir)` — sajikan berkas statis dari `dir` untuk request yang tidak cocok rute mana pun. Mis. `web_statik("publik")` → `GET /gaya.css` melayani `publik/gaya.css`, `GET /` melayani `publik/index.html`. Aman dari path traversal (`..` ditolak).
 
 ## Cookie
 

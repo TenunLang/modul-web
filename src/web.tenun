@@ -34,6 +34,34 @@ biar web_params: peta = peta{};
 biar web_cors_on: bool = salah;
 biar web_cors_origin: teks = "*";
 
+// ---- State berkas statis ----
+
+biar web_statik_on: bool = salah;
+biar web_statik_dir: teks = "";
+
+// Sajikan berkas statis dari `dir` untuk request yang tidak cocok rute.
+// Mis. web_statik("publik") -> GET /gaya.css melayani publik/gaya.css.
+fungsi web_statik(dir: teks): kosong {
+    web_statik_on = benar;
+    web_statik_dir = dir;
+}
+
+// Cari berkas statis untuk jalur (cegah path traversal). "" bila tidak ada.
+fungsi web_statik_cari(jalur: teks): teks {
+    kalau cari(jalur, "..") >= 0 {
+        kembali "";
+    }
+    biar p: teks = jalur;
+    kalau p == "/" {
+        p = "/index.html";
+    }
+    biar penuh: teks = web_statik_dir + p;
+    kalau adaFile(penuh) {
+        kembali penuh;
+    }
+    kembali "";
+}
+
 // Aktifkan CORS untuk semua rute (set header + auto-jawab preflight OPTIONS).
 fungsi web_cors(origin: teks): kosong {
     web_cors_on = benar;
@@ -81,6 +109,16 @@ fungsi web_tangani(metode: teks, jalur: teks, badan: teks): teks {
         kalau web_r_metode[j] == metode {
             kalau web_cocok(web_r_pola[j]) {
                 kembali web_r_handler[j]();
+            }
+        }
+    }
+
+    // Fallback: berkas statis (GET).
+    kalau web_statik_on {
+        kalau metode == "GET" {
+            biar berkas: teks = web_statik_cari(web_jalur);
+            kalau panjangTeks(berkas) > 0 {
+                kembali web_berkas(berkas);
             }
         }
     }

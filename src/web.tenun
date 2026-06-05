@@ -1,0 +1,89 @@
+// Modul Web — core HTTP framework untuk Tenun (rasa Express).
+// Routing semua method + :param + handler fungsi, middleware, CORS, cookie,
+// query/form/JSON body, response helper, static file.
+// Dibangun di atas builtin server (layani + tangani) dan first-class functions.
+//
+// Pola pakai:
+//   impor "web";
+//   fungsi beranda(): teks { kembali web_teks("Halo"); }
+//   fungsi user(): teks { kembali web_json("{\"id\":\"" + web_param("id") + "\"}"); }
+//   web_cors("*");
+//   web_get("/", beranda);
+//   web_get("/user/:id", user);
+//   fungsi tangani(metode: teks, jalur: teks, badan: teks): teks { kembali web_tangani(metode, jalur, badan); }
+//   layani(8080);
+//
+// SSL/HTTPS, WebSocket, dan gRPC menyusul sebagai modul terpisah.
+
+impor "./rute.tenun";
+impor "./permintaan.tenun";
+impor "./respons.tenun";
+impor "./cookie.tenun";
+impor "./middleware.tenun";
+
+// ---- Konteks permintaan (per-request, per-worker) ----
+
+biar web_metode: teks = "";
+biar web_jalur: teks = "";          // tanpa query string
+biar web_jalur_penuh: teks = "";    // dengan query string
+biar web_badan: teks = "";
+biar web_params: peta = peta{};
+
+// ---- State CORS ----
+
+biar web_cors_on: bool = salah;
+biar web_cors_origin: teks = "*";
+
+// Aktifkan CORS untuk semua rute (set header + auto-jawab preflight OPTIONS).
+fungsi web_cors(origin: teks): kosong {
+    web_cors_on = benar;
+    web_cors_origin = origin;
+}
+
+// Mulai konteks request.
+fungsi web_mulai(metode: teks, jalur: teks, badan: teks): kosong {
+    web_metode = metode;
+    web_jalur_penuh = jalur;
+    biar qi: bulat = cari(jalur, "?");
+    kalau qi >= 0 {
+        web_jalur = potong(jalur, 0, qi);
+    } lain {
+        web_jalur = jalur;
+    }
+    web_badan = badan;
+    web_params = peta{};
+}
+
+// Dispatcher utama. Panggil dari fungsi `tangani`.
+fungsi web_tangani(metode: teks, jalur: teks, badan: teks): teks {
+    web_mulai(metode, jalur, badan);
+
+    kalau web_cors_on {
+        headerKan("Access-Control-Allow-Origin", web_cors_origin);
+        headerKan("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, OPTIONS");
+        headerKan("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        kalau metode == "OPTIONS" {
+            statusKan(204);
+            kembali "";
+        }
+    }
+
+    // Middleware: bila ada yang mengembalikan teks tak kosong -> short-circuit.
+    untuk i dari 0 sampai panjang(web_mw) {
+        biar hasil: dinamis = web_mw[i]();
+        kalau panjangTeks(hasil) > 0 {
+            kembali hasil;
+        }
+    }
+
+    // Cari rute cocok (method + pola), panggil handler.
+    untuk j dari 0 sampai panjang(web_r_metode) {
+        kalau web_r_metode[j] == metode {
+            kalau web_cocok(web_r_pola[j]) {
+                kembali web_r_handler[j]();
+            }
+        }
+    }
+
+    kembali web_404();
+}

@@ -1,0 +1,34 @@
+impor "web";
+
+// Handler: fungsi(): teks. Akses request via web_param/web_kueri/web_json_teks/dll.
+fungsi beranda(): teks {
+    kembali web_teks("Halo dari Tenun web!");
+}
+
+fungsi lihatUser(): teks {
+    kembali web_json("{\"id\":\"" + web_param("id") + "\",\"q\":\"" + web_kueri("q") + "\"}");
+}
+
+fungsi buatUser(): teks {
+    web_status(201);
+    kembali web_json("{\"nama\":\"" + web_json_teks("nama") + "\"}");
+}
+
+fungsi statik(): teks {
+    kembali web_berkas("publik/index.html");
+}
+
+// Setup
+web_cors("*");          // CORS + auto preflight OPTIONS
+web_pakai(web_log);     // middleware: log tiap request
+
+web_get("/", beranda);
+web_get("/user/:id", lihatUser);
+web_post("/user", buatUser);
+web_get("/statik", statik);
+
+// Sambungkan ke server.
+fungsi tangani(metode: teks, jalur: teks, badan: teks): teks {
+    kembali web_tangani(metode, jalur, badan);
+}
+layani(8080);

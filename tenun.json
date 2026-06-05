@@ -1,0 +1,10 @@
+{
+  "nama": "web",
+  "versi": "0.1.0",
+  "deskripsi": "Core HTTP framework untuk Tenun (rasa Express): routing semua method + :param, middleware, CORS, cookie, body, static.",
+  "lisensi": "MIT",
+  "penulis": "TenunLang",
+  "berkas": "src/web.tenun",
+  "kataKunci": ["web", "http", "server", "router", "express", "middleware", "cors", "rest"],
+  "butuh": {}
+}

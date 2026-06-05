@@ -1,0 +1,14 @@
+// Helper cookie respons (set/hapus). Baca cookie via web_cookie (permintaan).
+
+fungsi web_set_cookie(nama: teks, nilai: teks): kosong {
+    headerKan("Set-Cookie", nama + "=" + nilai + "; Path=/");
+}
+
+// Set cookie dengan opsi tambahan, mis. "HttpOnly; Max-Age=3600; SameSite=Lax".
+fungsi web_set_cookie_opsi(nama: teks, nilai: teks, opsi: teks): kosong {
+    headerKan("Set-Cookie", nama + "=" + nilai + "; Path=/; " + opsi);
+}
+
+fungsi web_hapus_cookie(nama: teks): kosong {
+    headerKan("Set-Cookie", nama + "=; Path=/; Max-Age=0");
+}

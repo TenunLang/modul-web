@@ -1,0 +1,16 @@
+// Middleware: daftar fungsi yang jalan sebelum handler rute.
+// Tiap middleware: fungsi(): teks. Kembalikan "" untuk lanjut, atau teks
+// (respons) untuk menghentikan rantai (short-circuit).
+
+biar web_mw: []fungsi = [];
+
+// Daftarkan middleware (dijalankan berurutan).
+fungsi web_pakai(mw: fungsi): kosong {
+    web_mw = dorong(web_mw, mw);
+}
+
+// Middleware bawaan: log "METODE jalur" ke stdout. Kembalikan "" (lanjut).
+fungsi web_log(): teks {
+    cetak(web_metode + " " + web_jalur);
+    kembali "";
+}

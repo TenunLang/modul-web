@@ -1,0 +1,36 @@
+// Akses data permintaan: query, form, JSON body, header, cookie.
+
+// Parameter query string (?a=1&b=2).
+fungsi web_kueri(nama: teks): teks {
+    kembali kueri(web_jalur_penuh, nama);
+}
+
+// Field form urlencoded dari body.
+fungsi web_form(nama: teks): teks {
+    kembali form(web_badan, nama);
+}
+
+// Field JSON top-level dari body (teks).
+fungsi web_json_teks(kunci: teks): teks {
+    kembali jsonTeks(web_badan, kunci);
+}
+
+// Field JSON top-level dari body (angka).
+fungsi web_json_angka(kunci: teks): bulat {
+    kembali jsonAngka(web_badan, kunci);
+}
+
+// Header permintaan masuk.
+fungsi web_header(nama: teks): teks {
+    kembali headerMasuk(nama);
+}
+
+// Nilai cookie permintaan.
+fungsi web_cookie(nama: teks): teks {
+    kembali cookie(nama);
+}
+
+// Body mentah.
+fungsi web_badan_mentah(): teks {
+    kembali web_badan;
+}

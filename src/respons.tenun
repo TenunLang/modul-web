@@ -1,0 +1,42 @@
+// Helper respons: set content-type/status, kirim teks/HTML/JSON, redirect, file.
+
+fungsi web_teks(isi: teks): teks {
+    headerKan("Content-Type", "text/plain; charset=utf-8");
+    kembali isi;
+}
+
+fungsi web_html(isi: teks): teks {
+    headerKan("Content-Type", "text/html; charset=utf-8");
+    kembali isi;
+}
+
+fungsi web_json(isi: teks): teks {
+    headerKan("Content-Type", "application/json; charset=utf-8");
+    kembali isi;
+}
+
+fungsi web_status(kode: bulat): kosong {
+    statusKan(kode);
+}
+
+fungsi web_redirect(url: teks): teks {
+    statusKan(302);
+    headerKan("Location", url);
+    kembali "";
+}
+
+fungsi web_404(): teks {
+    statusKan(404);
+    headerKan("Content-Type", "text/plain; charset=utf-8");
+    kembali "404 Tidak Ditemukan";
+}
+
+// Sajikan berkas statis (set Content-Type dari ekstensi). 404 bila tidak ada.
+fungsi web_berkas(path: teks): teks {
+    kalau adaFile(path) {
+        headerKan("Content-Type", tipeKonten(path));
+        kembali bacaFile(path);
+    }
+    statusKan(404);
+    kembali "404 Tidak Ditemukan";
+}

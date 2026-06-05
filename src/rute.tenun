@@ -1,0 +1,58 @@
+// Tabel rute + registrasi + pencocokan pola (:param).
+
+biar web_r_metode: []teks = [];
+biar web_r_pola: []teks = [];
+biar web_r_handler: []fungsi = [];
+
+// Daftarkan rute. handler: fungsi(): teks.
+fungsi web_rute_daftar(metode: teks, pola: teks, handler: fungsi): kosong {
+    web_r_metode = dorong(web_r_metode, metode);
+    web_r_pola = dorong(web_r_pola, pola);
+    web_r_handler = dorong(web_r_handler, handler);
+}
+
+fungsi web_get(pola: teks, handler: fungsi): kosong {
+    web_rute_daftar("GET", pola, handler);
+}
+fungsi web_post(pola: teks, handler: fungsi): kosong {
+    web_rute_daftar("POST", pola, handler);
+}
+fungsi web_put(pola: teks, handler: fungsi): kosong {
+    web_rute_daftar("PUT", pola, handler);
+}
+fungsi web_hapus(pola: teks, handler: fungsi): kosong {
+    web_rute_daftar("DELETE", pola, handler);
+}
+fungsi web_patch(pola: teks, handler: fungsi): kosong {
+    web_rute_daftar("PATCH", pola, handler);
+}
+fungsi web_opsi(pola: teks, handler: fungsi): kosong {
+    web_rute_daftar("OPTIONS", pola, handler);
+}
+
+// Cocokkan pola rute dengan jalur saat ini; tangkap :param ke web_params.
+fungsi web_cocok(pola: teks): bool {
+    biar ps: []teks = pisah(pola, "/");
+    biar js: []teks = pisah(web_jalur, "/");
+    kalau panjang(ps) != panjang(js) {
+        kembali salah;
+    }
+    biar p: peta = peta{};
+    untuk i dari 0 sampai panjang(ps) {
+        biar seg: teks = ps[i];
+        kalau mulaiDengan(seg, ":") {
+            p[potong(seg, 1, panjangTeks(seg) - 1)] = js[i];
+        } lain {
+            kalau seg != js[i] {
+                kembali salah;
+            }
+        }
+    }
+    web_params = p;
+    kembali benar;
+}
+
+// Nilai parameter rute (mis. ":id" -> web_param("id")).
+fungsi web_param(nama: teks): teks {
+    kembali web_params[nama];
+}

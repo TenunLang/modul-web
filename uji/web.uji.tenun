@@ -1,0 +1,2 @@
+impor "../src/web.tenun";
+tegasSama(web_kueri("x"), "", "kueri kosong tanpa konteks request");

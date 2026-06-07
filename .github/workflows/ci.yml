@@ -20,3 +20,5 @@ jobs:
           printf 'impor "web";\n' > cek.tenun
           "$HOME/.tenun/bin/tenun" run cek.tenun
           echo "modul web valid"
+      - name: Uji unit
+        run: "$HOME/.tenun/bin/tenun" check .
